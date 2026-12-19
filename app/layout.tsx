@@ -25,8 +25,8 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Aurelle — Considered Goods for Modern Living",
-    template: "%s — Aurelle",
+    default: "Canopy & Hearth — Thoughtful Homeware for Everyday Living",
+    template: "%s — Canopy & Hearth",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
@@ -42,14 +42,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "Aurelle — Considered Goods for Modern Living",
+    title: "Canopy & Hearth — Thoughtful Homeware for Everyday Living",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
-    images: [{ url: "/images/hero/hero-main.webp", width: 1200, height: 800, alt: "A considered interior with Aurelle pieces" }],
+    images: [{ url: "/images/hero/hero-main.webp", width: 1200, height: 800, alt: "A considered interior for Canopy & Hearth" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aurelle — Considered Goods for Modern Living",
+    title: "Canopy & Hearth — Thoughtful Homeware for Everyday Living",
     description: SITE_DESCRIPTION,
     images: ["/images/hero/hero-main.webp"],
   },
@@ -74,7 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Applies a saved dark preference before first paint; light is the
             default regardless of system preference. */}
         <Script id="theme-init" strategy="beforeInteractive">
-          {`try{if(localStorage.getItem("aurelle-theme")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`}
+          {`try{if(localStorage.getItem("canopy-hearth-theme")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`}
         </Script>
         <Providers>
           <div className="flex min-h-screen flex-col">

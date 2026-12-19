@@ -52,7 +52,7 @@ export default function Header() {
       <div className="container-x flex items-center justify-between gap-6 py-4">
         <div className="flex items-end gap-5">
           <Link href="/" className="font-display text-3xl font-medium tracking-tight">
-            Aurelle<span className="text-primary">.</span>
+            Canopy & Hearth<span className="text-primary">.</span>
           </Link>
           <p className="mb-1 hidden max-w-[220px] font-mono2 text-[10px] leading-relaxed text-muted-foreground lg:block">
             Considered goods for modern living — made slowly, kept for decades.
@@ -134,7 +134,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] border-l border-border bg-background p-0">
               <div className="flex items-center justify-between border-b border-border p-5">
-                <span className="font-display text-xl">Aurelle.</span>
+                <span className="font-display text-xl">Canopy & Hearth.</span>
                 <button onClick={() => setOpen(false)} aria-label="Close menu">
                   <X className="h-5 w-5" />
                 </button>

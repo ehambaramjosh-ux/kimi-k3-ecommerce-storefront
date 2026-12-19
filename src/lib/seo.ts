@@ -4,10 +4,10 @@ import { categoryName } from "@/data/catalog";
 
 /** Public origin used for canonical URLs, Open Graph and JSON-LD.
  *  Swap for the real domain when the shop goes live. */
-export const SITE_URL = "https://aurelle.shop";
-export const SITE_NAME = "Aurelle";
+export const SITE_URL = "https://canopyandhearth.store";
+export const SITE_NAME = "Canopy & Hearth";
 export const SITE_DESCRIPTION =
-  "Ceramics, textiles, lighting and furniture from 38 independent studios — chosen slowly, made honestly, and guaranteed to be worth keeping.";
+  "Thoughtfully chosen homeware and everyday pieces for a considered home.";
 
 export const abs = (path: string) => `${SITE_URL}${path}`;
 
