@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Leaf, Package, RefreshCcw, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
-import { categories, products } from "@/data/catalog";
+
 import { posts } from "@/data/content";
-import ProductCard from "@/components/ProductCard";
+
 import { CellIn, EASE, ImageReveal, MaskReveal, Reveal, Stagger, StaggerItem } from "@/components/motion/motion";
 import FadeImage from "@/components/FadeImage";
 import { ArrowDoodle, Asterism, CropMarks, Squiggle, Stamp } from "@/components/Ornaments";
@@ -15,6 +15,10 @@ import { useImageLoaded } from "@/hooks/use-image-loaded";
 import { toast } from "sonner";
 
 const MotionImage = motion.create(Image);
+
+type LiveProduct = { id:string; handle:string; title:string; productType:string; description:string; availableForSale:boolean; featuredImage?:{url:string;altText?:string|null}|null; priceRange:{minVariantPrice:{amount:string;currencyCode:string};maxVariantPrice:{amount:string;currencyCode:string}} };
+function categorySlug(value:string){return value.toLowerCase().trim().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function money(amount:string,currency:string){return new Intl.NumberFormat("en-GB",{style:"currency",currency}).format(Number(amount));}
 
 const values = [
   { icon: Package, title: "Free shipping over $150", body: "Tracked, insured and plastic-free, everywhere we deliver." },
@@ -25,8 +29,12 @@ const values = [
 
 export default function Home() {
   const [email, setEmail] = useState("");
+  const [liveProducts,setLiveProducts]=useState<LiveProduct[]>([]);
+  const [catalogueLoading,setCatalogueLoading]=useState(true);
+  useEffect(()=>{let active=true;fetch("/api/shopify/products").then(r=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json();}).then(d=>{if(active)setLiveProducts((d.products??[]).filter((p:LiveProduct)=>p.availableForSale));}).catch(()=>{if(active)setLiveProducts([]);}).finally(()=>{if(active)setCatalogueLoading(false);});return()=>{active=false;};},[]);
   const { loaded: heroLoaded, ref: heroRef, onLoad: heroOnLoad } = useImageLoaded();
-  const featured = products.filter((p) => p.featured).slice(0, 8);
+  const featured = liveProducts.slice(0, 8);
+  const liveCategories = useMemo(()=>{const map=new Map<string,{name:string;slug:string;count:number;image?:{url:string;altText?:string|null}}>();for(const p of liveProducts){if(!p.productType?.trim())continue;const slug=categorySlug(p.productType);const current=map.get(slug)??{name:p.productType,slug,count:0,image:undefined};current.count++;if(!current.image&&p.featuredImage?.url)current.image=p.featuredImage;map.set(slug,current);}return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name));},[liveProducts]);
   const latestPosts = [...posts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 
   return (
@@ -147,27 +155,9 @@ export default function Home() {
               </Link>
             </div>
           </Reveal>
-          <div className="hairline-grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-            {categories.map((c, i) => (
-              <Link
-                key={c.slug}
-                href={`/categories/${c.slug}`}
-                className="hairline-cell group block h-full transition-colors duration-300 hover:bg-foreground hover:text-background"
-              >
-                <CellIn index={i} y={16} className="flex h-full min-h-[120px] flex-col justify-between p-4">
-                  <span className="font-mono2 text-[10px] text-muted-foreground transition-colors group-hover:text-background/60">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium leading-tight">{c.name}</p>
-                    <p className="mt-1 font-mono2 text-[10px] text-muted-foreground transition-colors group-hover:text-background/60">
-                      {c.tagline}
-                    </p>
-                  </div>
-                </CellIn>
-              </Link>
-            ))}
-          </div>
+          {catalogueLoading ? <div className="grid grid-cols-2 gap-px md:grid-cols-3 lg:grid-cols-6">{Array.from({length:6}).map((_,i)=><div key={i} className="h-32 animate-pulse bg-muted"/>)}</div> : liveCategories.length===0 ? <p className="py-8 text-sm text-muted-foreground">Categories will appear when products are available in the store.</p> : <div className="hairline-grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+            {liveCategories.slice(0,12).map((c,i)=><Link key={c.slug} href={`/products?category=${encodeURIComponent(c.slug)}`} className="hairline-cell group block h-full transition-colors duration-300 hover:bg-foreground hover:text-background"><CellIn index={i} y={16} className="flex h-full min-h-[120px] flex-col justify-between p-4"><span className="font-mono2 text-[10px] text-muted-foreground transition-colors group-hover:text-background/60">{String(i+1).padStart(2,"0")}</span><div><p className="text-sm font-medium leading-tight">{c.name}</p><p className="mt-1 font-mono2 text-[10px] text-muted-foreground transition-colors group-hover:text-background/60">{c.count} {c.count===1?"product":"products"}</p></div></CellIn></Link>)}
+          </div>}
         </div>
       </section>
 
@@ -183,15 +173,11 @@ export default function Home() {
                 </h2>
               </div>
               <Link href="/products" className="link-underline shrink-0 font-mono2 text-xs uppercase tracking-[0.18em]">
-                View all 25 <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
+                View all products <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
               </Link>
             </div>
           </Reveal>
-          <div className="hairline-grid sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((p, i) => (
-              <ProductCard key={p.id} product={p} index={i} />
-            ))}
-          </div>
+          {catalogueLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({length:4}).map((_,i)=><div key={i} className="aspect-[4/5] animate-pulse bg-muted"/>)}</div> : featured.length===0 ? <p className="py-10 text-sm text-muted-foreground">Products will appear here when they are available in Shopify.</p> : <div className="hairline-grid sm:grid-cols-2 lg:grid-cols-4">{featured.map((p)=> <article key={p.id} className="group"><Link href={`/shop/${p.handle}`} className="block"><div className="aspect-[4/5] overflow-hidden bg-muted">{p.featuredImage?.url?<img src={p.featuredImage.url} alt={p.featuredImage.altText||p.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"/>:<div className="flex h-full items-center justify-center text-xs text-muted-foreground">Image coming soon</div>}</div><div className="p-4"><p className="text-sm font-medium">{p.title}</p><p className="mt-2 font-mono2 text-sm">{money(p.priceRange.minVariantPrice.amount,p.priceRange.minVariantPrice.currencyCode)}</p><p className="mt-2 font-mono2 text-[10px] uppercase tracking-[0.16em]">View product</p></div></Link></article>)}</div>}
         </div>
       </section>
 
