@@ -21,12 +21,6 @@ export function organizationJsonLd() {
       name: SITE_NAME,
       url: SITE_URL,
       description: SITE_DESCRIPTION,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "Gothersgade 21",
-        addressLocality: "Copenhagen",
-        addressCountry: "DK",
-      },
     },
     {
       "@context": "https://schema.org",
