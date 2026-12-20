@@ -6,11 +6,11 @@ import { ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/ProductCard";
 import { CellIn } from "@/components/motion/motion";
 
-type Product = { id:string; handle:string; title:string; productType:string; availableForSale:boolean; featuredImage?:{url:string;altText?:string|null}|null };
+type Product = { id:string; handle:string; title:string; productType:string; availableForSale:boolean; totalInventory:number; featuredImage?:{url:string;altText?:string|null}|null };
 function slug(value:string){return value.toLowerCase().trim().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
 export default function Categories(){
  const [products,setProducts]=useState<Product[]>([]);const [loading,setLoading]=useState(true);const [error,setError]=useState(false);
- useEffect(()=>{let active=true;const load=()=>fetch("/api/shopify/products").then(r=>{if(!r.ok)throw new Error();return r.json();}).then(d=>{if(active){setProducts((d.products??[]).filter((p:Product)=>p.availableForSale));setError(false);}}).catch(()=>{if(active)setError(true);}).finally(()=>{if(active)setLoading(false);});void load();const timer=window.setInterval(()=>void load(),60000);return()=>{active=false;window.clearInterval(timer);};},[]);
+ useEffect(()=>{let active=true;const load=()=>fetch("/api/shopify/products").then(r=>{if(!r.ok)throw new Error();return r.json();}).then(d=>{if(active){setProducts((d.products??[]).filter((p:Product)=>typeof p.totalInventory === "number" ? p.totalInventory > 0 : p.availableForSale));setError(false);}}).catch(()=>{if(active)setError(true);}).finally(()=>{if(active)setLoading(false);});void load();const timer=window.setInterval(()=>void load(),60000);return()=>{active=false;window.clearInterval(timer);};},[]);
  const groups=useMemo(()=>{const map=new Map<string,{name:string;slug:string;items:Product[]}>();for(const p of products){const name=p.productType?.trim();if(!name)continue;const key=slug(name);const group=map.get(key)??{name,slug:key,items:[]};group.items.push(p);map.set(key,group);}return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name));},[products]);
  return <div><PageHeader kicker="The collection" title="Browse by category." lede="Explore the categories represented by products currently available in our Shopify store."/><div className="container-x py-14">
  {loading&&<div className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">{Array.from({length:6}).map((_,i)=><div key={i} className="aspect-[3/2] animate-pulse bg-muted"/>)}</div>}
