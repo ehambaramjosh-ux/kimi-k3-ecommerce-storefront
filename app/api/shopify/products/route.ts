@@ -9,6 +9,7 @@ const PRODUCTS_QUERY = `query StorefrontProducts($first: Int!) {
       id
       handle
       title
+      productType
       description
       availableForSale
       featuredImage {
