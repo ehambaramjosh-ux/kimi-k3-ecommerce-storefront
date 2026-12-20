@@ -11,6 +11,7 @@ type ShopifyProduct = {
   handle: string;
   title: string;
   description: string;
+  productType: string;
   availableForSale: boolean;
   featuredImage?: ShopifyImage | null;
   priceRange: { minVariantPrice: { amount: string; currencyCode: string }; maxVariantPrice: { amount: string; currencyCode: string } };
@@ -23,6 +24,8 @@ function money(amount: string, currency: string) {
 export default function Products() {
   const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  useEffect(()=>{const value=new URLSearchParams(window.location.search).get("category");if(value)setCategory(value);},[]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -37,7 +40,7 @@ export default function Products() {
   }, []);
 
   const filtered = useMemo(() => products.filter((p) =>
-    (p.title + " " + p.description).toLowerCase().includes(query.toLowerCase())
+    (p.title + " " + p.description).toLowerCase().includes(query.toLowerCase()) && (!category || p.productType.toLowerCase().trim().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")===category)
   ), [products, query]);
 
   return (
