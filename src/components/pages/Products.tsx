@@ -31,12 +31,9 @@ export default function Products() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/shopify/products")
-      .then((r) => { if (!r.ok) throw new Error("Catalogue unavailable"); return r.json(); })
-      .then((data) => { if (active) setProducts(data.products ?? []); })
-      .catch(() => { if (active) setError(true); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    const load=()=>fetch("/api/shopify/products").then((r)=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json();}).then((data)=>{if(active){setProducts(data.products??[]);setError(false);}}).catch(()=>{if(active)setError(true);}).finally(()=>{if(active)setLoading(false);});
+    void load();const timer=window.setInterval(()=>void load(),60000);
+    return()=>{active=false;window.clearInterval(timer);};
   }, []);
 
   const filtered = useMemo(() => products.filter((p) =>
