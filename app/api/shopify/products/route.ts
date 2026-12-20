@@ -12,6 +12,7 @@ const PRODUCTS_QUERY = `query StorefrontProducts($first: Int!) {
       productType
       description
       availableForSale
+      totalInventory
       featuredImage {
         url
         altText
