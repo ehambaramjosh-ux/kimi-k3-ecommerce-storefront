@@ -31,7 +31,7 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [liveProducts,setLiveProducts]=useState<LiveProduct[]>([]);
   const [catalogueLoading,setCatalogueLoading]=useState(true);
-  useEffect(()=>{let active=true;fetch("/api/shopify/products").then(r=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json();}).then(d=>{if(active)setLiveProducts((d.products??[]).filter((p:LiveProduct)=>p.availableForSale));}).catch(()=>{if(active)setLiveProducts([]);}).finally(()=>{if(active)setCatalogueLoading(false);});return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;const load=()=>fetch("/api/shopify/products").then(r=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json();}).then(d=>{if(active)setLiveProducts((d.products??[]).filter((p:LiveProduct)=>p.availableForSale));}).catch(()=>{if(active)setLiveProducts([]);}).finally(()=>{if(active)setCatalogueLoading(false);});void load();const timer=window.setInterval(()=>void load(),60000);return()=>{active=false;window.clearInterval(timer);};},[]);
   const { loaded: heroLoaded, ref: heroRef, onLoad: heroOnLoad } = useImageLoaded();
   const featured = liveProducts.slice(0, 8);
   const liveCategories = useMemo(()=>{const map=new Map<string,{name:string;slug:string;count:number;image?:{url:string;altText?:string|null}}>();for(const p of liveProducts){if(!p.productType?.trim())continue;const slug=categorySlug(p.productType);const current=map.get(slug)??{name:p.productType,slug,count:0,image:undefined};current.count++;if(!current.image&&p.featuredImage?.url)current.image=p.featuredImage;map.set(slug,current);}return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name));},[liveProducts]);
