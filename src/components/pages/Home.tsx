@@ -85,11 +85,7 @@ export default function Home() {
               </Link>
             </motion.div>
             <Stagger className="mt-12 flex divide-x divide-border font-mono2 text-[11px]" inView={false}>
-              {[
-                ["38", "studios"],
-                ["25", "products"],
-                ["42", "countries"],
-              ].map(([n, l]) => (
+              {[[String(liveProducts.length), "available products"], [String(liveCategories.length), "categories"]].map(([n, l]) => (
                 <StaggerItem key={l} className="pr-6 pl-6 first:pl-0">
                   <p className="text-2xl font-medium">{n}</p>
                   <p className="mt-1 uppercase tracking-[0.18em] text-muted-foreground">{l}</p>
