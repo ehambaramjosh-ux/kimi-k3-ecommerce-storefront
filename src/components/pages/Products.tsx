@@ -1,209 +1,70 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
-import { categories, products, type Product } from "@/data/catalog";
-import ProductCard, { PageHeader } from "@/components/ProductCard";
-import { EASE } from "@/components/motion/motion";
-import { Aster, Footnote } from "@/components/Ornaments";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Slider } from "@/components/ui/slider";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Search } from "lucide-react";
+import { PageHeader } from "@/components/ProductCard";
 
-type Sort = "featured" | "price-asc" | "price-desc" | "rating" | "name";
+type ShopifyImage = { url: string; altText?: string | null };
+type ShopifyProduct = {
+  id: string;
+  handle: string;
+  title: string;
+  description: string;
+  availableForSale: boolean;
+  featuredImage?: ShopifyImage | null;
+  priceRange: { minVariantPrice: { amount: string; currencyCode: string }; maxVariantPrice: { amount: string; currencyCode: string } };
+};
 
-const MAX_PRICE = 1000;
-
-function Filters({
-  selected,
-  toggleCategory,
-  priceCap,
-  setPriceCap,
-}: {
-  selected: string[];
-  toggleCategory: (slug: string) => void;
-  priceCap: number;
-  setPriceCap: (n: number) => void;
-}) {
-  return (
-    <div className="space-y-10">
-      <div>
-        <p className="label-mono mb-4">Category</p>
-        <ul className="space-y-2.5">
-          {categories.map((c) => {
-            const active = selected.includes(c.slug);
-            const count = products.filter((p) => p.category === c.slug).length;
-            return (
-              <li key={c.slug}>
-                <button
-                  onClick={() => toggleCategory(c.slug)}
-                  className={`flex w-full items-center justify-between text-left text-sm transition-colors ${
-                    active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <span
-                      className={`h-2.5 w-2.5 border transition-colors ${
-                        active ? "border-foreground bg-foreground" : "border-border"
-                      }`}
-                    />
-                    {c.name}
-                  </span>
-                  <span className="font-mono2 text-[10px]">{count}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <div>
-        <p className="label-mono mb-4">Max price — ${priceCap}</p>
-        <Slider
-          value={[priceCap]}
-          onValueChange={([v]) => setPriceCap(v)}
-          min={30}
-          max={MAX_PRICE}
-          step={10}
-        />
-        <div className="mt-2 flex justify-between font-mono2 text-[10px] text-muted-foreground">
-          <span>$30</span>
-          <span>$1000</span>
-        </div>
-      </div>
-      <div>
-        <p className="label-mono mb-4">Availability</p>
-        <p className="text-[13px] leading-relaxed text-muted-foreground">
-          Everything listed is in our Rotterdam studio and ships within 48 hours.
-        </p>
-      </div>
-      <Footnote>
-        Studio photographs. Handmade pieces vary by a centimetre or two — that's the point.
-      </Footnote>
-    </div>
-  );
+function money(amount: string, currency: string) {
+  return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(Number(amount));
 }
 
 export default function Products() {
+  const [products, setProducts] = useState<ShopifyProduct[]>([]);
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
-  const [sort, setSort] = useState<Sort>("featured");
-  const [priceCap, setPriceCap] = useState(MAX_PRICE);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  const toggleCategory = (slug: string) =>
-    setSelected((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]));
+  useEffect(() => {
+    let active = true;
+    fetch("/api/shopify/products")
+      .then((r) => { if (!r.ok) throw new Error("Catalogue unavailable"); return r.json(); })
+      .then((data) => { if (active) setProducts(data.products ?? []); })
+      .catch(() => { if (active) setError(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
-  const filtered = useMemo(() => {
-    let list: Product[] = products.filter(
-      (p) =>
-        p.price <= priceCap &&
-        (selected.length === 0 || selected.includes(p.category)) &&
-        (query.trim() === "" ||
-          (p.name + " " + p.description + " " + p.sku).toLowerCase().includes(query.toLowerCase()))
-    );
-    switch (sort) {
-      case "price-asc": list = [...list].sort((a, b) => a.price - b.price); break;
-      case "price-desc": list = [...list].sort((a, b) => b.price - a.price); break;
-      case "rating": list = [...list].sort((a, b) => b.rating - a.rating); break;
-      case "name": list = [...list].sort((a, b) => a.name.localeCompare(b.name)); break;
-      default: list = [...list].sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
-    }
-    return list;
-  }, [query, selected, sort, priceCap]);
+  const filtered = useMemo(() => products.filter((p) =>
+    (p.title + " " + p.description).toLowerCase().includes(query.toLowerCase())
+  ), [products, query]);
 
   return (
     <div>
-      <PageHeader
-        kicker="The full collection"
-        title="Everything, considered."
-        lede="Twenty-five objects from twelve categories. Each one handmade, each one chosen to be kept. Filter by what your home actually needs."
-      />
-
-      <div className="container-x flex flex-col gap-10 py-10 lg:flex-row">
-        {/* Sidebar — desktop */}
-        <aside className="hidden w-60 shrink-0 lg:block">
-          <Filters selected={selected} toggleCategory={toggleCategory} priceCap={priceCap} setPriceCap={setPriceCap} />
-        </aside>
-
-        <div className="min-w-0 flex-1">
-          {/* Toolbar */}
-          <div className="mb-8 flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[200px] flex-1">
-              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search the collection…"
-                className="input-plain pl-10"
-              />
-            </div>
-            <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-              <SheetTrigger asChild>
-                <button className="btn-outline-invert lg:hidden">
-                  <SlidersHorizontal className="h-4 w-4" /> Filters
-                </button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[300px] overflow-y-auto border-r border-border bg-background p-6">
-                <p className="mb-6 font-display text-xl">Filters</p>
-                <Filters selected={selected} toggleCategory={toggleCategory} priceCap={priceCap} setPriceCap={setPriceCap} />
-              </SheetContent>
-            </Sheet>
-            <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
-              <SelectTrigger className="w-[190px] rounded-none border-border bg-transparent font-mono2 text-xs uppercase tracking-wider">
-                <SelectValue placeholder="Sort" />
-              </SelectTrigger>
-              <SelectContent className="rounded-none">
-                <SelectItem value="featured">Featured</SelectItem>
-                <SelectItem value="price-asc">Price: low → high</SelectItem>
-                <SelectItem value="price-desc">Price: high → low</SelectItem>
-                <SelectItem value="rating">Top rated</SelectItem>
-                <SelectItem value="name">Name A–Z</SelectItem>
-              </SelectContent>
-            </Select>
-            <span className="ml-auto flex items-center gap-2 font-mono2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-              <Aster className="h-3 w-3 text-primary" />
-              {filtered.length} of {products.length}
-            </span>
-          </div>
-
-          {/* Grid */}
-          <AnimatePresence mode="wait">
-            {filtered.length === 0 ? (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4, ease: EASE }}
-                className="border border-dashed border-border py-20 text-center"
-              >
-                <p className="font-display text-2xl font-light">Nothing matches those filters.</p>
-                <p className="mt-3 text-sm text-muted-foreground">Try widening the price range or clearing the search.</p>
-                <button
-                  onClick={() => { setQuery(""); setSelected([]); setPriceCap(MAX_PRICE); }}
-                  className="btn-outline-invert mt-6"
-                >
-                  Clear all filters
-                </button>
-              </motion.div>
-            ) : (
-              <div key="grid" className="hairline-grid sm:grid-cols-2 xl:grid-cols-3">
-                <AnimatePresence mode="popLayout">
-                  {filtered.map((p, i) => (
-                    <ProductCard key={p.id} product={p} index={i} />
-                  ))}
-                </AnimatePresence>
-              </div>
-            )}
-          </AnimatePresence>
+      <PageHeader kicker="The collection" title="Considered pieces for the home." lede="Explore the Canopy & Hearth collection, selected for everyday living." />
+      <div className="container-x py-10">
+        <div className="mb-8 flex items-center gap-3 border-b border-border pb-3">
+          <Search className="h-4 w-4 text-muted-foreground" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the collection…" aria-label="Search products" className="w-full bg-transparent text-sm outline-none" />
+          <span className="shrink-0 font-mono2 text-[10px] text-muted-foreground">{loading ? "Loading" : filtered.length + " products"}</span>
         </div>
+        {error && <p role="alert" className="py-12 text-center text-sm text-muted-foreground">The collection is temporarily unavailable. Please try again shortly.</p>}
+        {loading && <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-3">{Array.from({length:6}).map((_,i)=><div key={i} className="aspect-[4/5] animate-pulse bg-muted" />)}</div>}
+        {!loading && !error && filtered.length === 0 && <p className="py-16 text-center text-sm text-muted-foreground">No products match your search.</p>}
+        {!loading && !error && <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((p) => <article key={p.id} className="group">
+            <Link href={`/shop/${p.handle}`} className="block">
+              <div className="aspect-[4/5] overflow-hidden bg-muted">
+                {p.featuredImage?.url ? <img src={p.featuredImage.url} alt={p.featuredImage.altText || p.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" /> : <div className="flex h-full items-center justify-center text-xs text-muted-foreground">Image coming soon</div>}
+              </div>
+              <h2 className="mt-4 text-sm font-medium">{p.title}</h2>
+              <p className="mt-1 font-mono2 text-sm">{money(p.priceRange.minVariantPrice.amount,p.priceRange.minVariantPrice.currencyCode)}{p.priceRange.minVariantPrice.amount !== p.priceRange.maxVariantPrice.amount ? ` – ${money(p.priceRange.maxVariantPrice.amount,p.priceRange.maxVariantPrice.currencyCode)}` : ""}</p>
+              <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground">{p.description}</p>
+              <p className="mt-3 font-mono2 text-[10px] uppercase tracking-[0.16em]">{p.availableForSale ? "View product" : "Currently unavailable"}</p>
+            </Link>
+          </article>)}
+        </div>}
       </div>
     </div>
   );
