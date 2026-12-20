@@ -46,7 +46,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
       <div className="border-b border-border">
         <p className="container-x py-1.5 text-center font-mono2 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-          Complimentary shipping on orders over $150 · 30-day considered returns
+          Thoughtfully selected homeware for everyday living
         </p>
       </div>
       <div className="container-x flex items-center justify-between gap-6 py-4">
