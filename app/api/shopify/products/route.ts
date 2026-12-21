@@ -71,7 +71,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       { products: data.products.nodes },
-      { headers: { "Cache-Control": "s-maxage=60, stale-while-revalidate=300" } }
+      { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
     console.error("Shopify catalogue request failed:", error);
