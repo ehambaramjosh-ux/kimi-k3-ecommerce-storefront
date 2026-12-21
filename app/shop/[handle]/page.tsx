@@ -6,10 +6,10 @@ import ShopifyProductView from "@/components/pages/ShopifyProductView";
 type Params = Promise<{ handle: string }>;
 const QUERY = `query ProductByHandle($handle: String!) {
   product(handle: $handle) {
-    id handle title descriptionHtml availableForSale
+    id handle title descriptionHtml availableForSale totalInventory
     featuredImage { url altText }
     images(first: 10) { nodes { url altText } }
-    variants(first: 50) { nodes { id title availableForSale price { amount currencyCode } selectedOptions { name value } } }
+    variants(first: 50) { nodes { id title availableForSale quantityAvailable price { amount currencyCode } selectedOptions { name value } } }
   }
 }`;
 
