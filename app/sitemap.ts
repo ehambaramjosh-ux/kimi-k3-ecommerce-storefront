@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { categories, products } from "@/data/catalog";
 import { posts } from "@/data/content";
 import { SITE_URL } from "@/lib/seo";
 import { shopifyRequest } from "@/lib/shopify";
@@ -31,7 +30,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Keep the static sitemap available if Shopify is temporarily unreachable.
   }
 
-  const categoryRoutes: MetadataRoute.Sitemap = categories.map(c => ({ url: `${SITE_URL}/categories/${c.slug}`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 }));
   const postRoutes: MetadataRoute.Sitemap = posts.map(p => ({ url: `${SITE_URL}/content/${p.slug}`, lastModified: new Date(p.date), changeFrequency: "monthly", priority: 0.6 }));
-  return [...staticRoutes, ...shopRoutes, ...categoryRoutes, ...postRoutes];
+  return [...staticRoutes, ...shopRoutes, ...postRoutes];
 }
