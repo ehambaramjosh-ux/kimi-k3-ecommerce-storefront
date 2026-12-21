@@ -16,9 +16,11 @@ export async function POST(request: Request) {
     if (!variantId.startsWith("gid://shopify/ProductVariant/") || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
       return NextResponse.json({ error: "Invalid product option or quantity." }, { status: 400 });
     }
+    const requestedCountry = request.headers.get("x-vercel-ip-country")?.toUpperCase() ?? "GB";
+    const countryCode = /^[A-Z]{2}$/.test(requestedCountry) ? requestedCountry : "GB";
     const data = await shopifyRequest<{
       cartCreate: { cart: { checkoutUrl: string } | null; userErrors: Array<{ message: string }> };
-    }>(MUTATION, { lines: [{ merchandiseId: variantId, quantity }] });
+    }>(MUTATION, { lines: [{ merchandiseId: variantId, quantity }], countryCode });
     if (data.cartCreate.userErrors.length || !data.cartCreate.cart?.checkoutUrl) {
       return NextResponse.json({ error: data.cartCreate.userErrors.map(e => e.message).join("; ") || "Unable to create checkout." }, { status: 400 });
     }
