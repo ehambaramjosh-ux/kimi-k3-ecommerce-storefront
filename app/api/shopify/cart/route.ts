@@ -24,8 +24,12 @@ export async function POST(request: Request) {
    const quantity = Number(b.quantity ?? 1);
    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) return bad("Quantity must be between 1 and 10.");
    if (cartId(b.cartId)) {
+    const before = await shopifyRequest<any>(Q, { id: b.cartId });
+    const previousQuantity = before.cart?.totalQuantity ?? 0;
     const d = await shopifyRequest<any>(A, { cartId: b.cartId, lines: [{ merchandiseId: b.variantId, quantity }] });
-    const r = d.cartLinesAdd; if (r.userErrors?.length) return bad(r.userErrors.map((e: any) => e.message).join("; "));
+    const r = d.cartLinesAdd;
+    if (r.userErrors?.length) return bad(r.userErrors.map((e: any) => e.message).join("; "));
+    if (!r.cart || r.cart.totalQuantity < previousQuantity + quantity) return bad("Shopify could not add this option. Check its availability for your delivery country and try another option.", 409);
     return NextResponse.json({ cart: r.cart });
    }
    const requestedCountry = request.headers.get("x-vercel-ip-country")?.toUpperCase() ?? "GB";
