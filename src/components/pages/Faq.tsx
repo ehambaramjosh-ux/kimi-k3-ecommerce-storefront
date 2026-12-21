@@ -30,7 +30,7 @@ export default function Faq() {
           </Link>
           <h1 className="mt-4 font-display text-4xl font-light tracking-tight sm:text-5xl">Frequently asked.</h1>
           <p className="mt-4 max-w-xl text-[15px] text-muted-foreground">
-            Twelve answers covering 90% of what lands in our inbox. The other 10% — write to us.
+            Answers about the products, checkout, delivery and getting help with an order.
           </p>
           <div className="relative mt-8 max-w-md">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -82,7 +82,7 @@ export default function Faq() {
           <Aster className="mx-auto mb-4 h-4 w-4 text-primary" />
           <p className="font-display text-2xl font-light">Still stuck?</p>
           <p className="mx-auto mt-3 max-w-sm text-sm text-muted-foreground">
-            A real person reads every message. We reply within one business day, usually faster.
+            Need help with a specific order? Include your Shopify order number when you contact us.
           </p>
           <Link href="/support/contact" className="btn-solid-invert mt-6">Write to us</Link>
         </div>
