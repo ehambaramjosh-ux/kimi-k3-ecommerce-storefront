@@ -6,9 +6,7 @@ const cols = [
     links: [
       { to: "/products", label: "All products" },
       { to: "/categories", label: "Categories" },
-      { to: "/categories/ceramics", label: "Ceramics" },
-      { to: "/categories/furniture", label: "Furniture" },
-      { to: "/categories/fragrance", label: "Fragrance" },
+      { to: "/categories", label: "Browse all categories" },
     ],
   },
   {
@@ -38,8 +36,7 @@ export default function Footer() {
         <div>
           <p className="font-display text-2xl font-medium">Canopy & Hearth</p>
           <p className="mt-3 max-w-xs font-mono2 text-[11px] leading-relaxed text-muted-foreground">
-            Considered goods for modern living. Made slowly in small batches by independent
-            studios, kept by you for decades.
+            Thoughtfully selected homeware for everyday living.
           </p>
           <p className="mt-6 font-mono2 text-[11px] text-muted-foreground">
             Canopy & Hearth
@@ -69,7 +66,7 @@ export default function Footer() {
             Set in Fraunces & IBM Plex Mono — printed in the browser
           </p>
           <p className="font-mono2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-            Terms · Privacy · Cookies
+            Secure checkout powered by Shopify
           </p>
         </div>
       </div>
