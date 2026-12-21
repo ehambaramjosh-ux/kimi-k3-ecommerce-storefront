@@ -3,7 +3,7 @@ import { shopifyRequest } from "@/lib/shopify";
 
 export const dynamic = "force-dynamic";
 
-const PRODUCTS_QUERY = `query StorefrontProducts($first: Int!) {
+const PRODUCTS_QUERY = `query StorefrontProducts($first: Int!, $countryCode: CountryCode!) @inContext(country: $countryCode) {
   products(first: $first, sortKey: TITLE) {
     nodes {
       id
@@ -61,11 +61,13 @@ const PRODUCTS_QUERY = `query StorefrontProducts($first: Int!) {
   }
 }`;
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const requestedCountry = request.headers.get("x-vercel-ip-country")?.toUpperCase() ?? "GB";
+    const countryCode = /^[A-Z]{2}$/.test(requestedCountry) ? requestedCountry : "GB";
     const data = await shopifyRequest<{
       products: { nodes: Array<Record<string, unknown>> };
-    }>(PRODUCTS_QUERY, { first: 50 });
+    }>(PRODUCTS_QUERY, { first: 50, countryCode });
 
     return NextResponse.json(
       { products: data.products.nodes },
