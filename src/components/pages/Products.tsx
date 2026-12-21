@@ -13,6 +13,7 @@ type ShopifyProduct = {
   description: string;
   productType: string;
   availableForSale: boolean;
+  totalInventory: number;
   featuredImage?: ShopifyImage | null;
   priceRange: { minVariantPrice: { amount: string; currencyCode: string }; maxVariantPrice: { amount: string; currencyCode: string } };
 };
@@ -31,14 +32,14 @@ export default function Products() {
 
   useEffect(() => {
     let active = true;
-    const load=()=>fetch("/api/shopify/products").then((r)=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json();}).then((data)=>{if(active){setProducts(data.products??[]);setError(false);}}).catch(()=>{if(active)setError(true);}).finally(()=>{if(active)setLoading(false);});
+    const load=()=>fetch("/api/shopify/products").then((r)=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json();}).then((data)=>{if(active){setProducts((data.products??[]).filter((p:ShopifyProduct)=>typeof p.totalInventory === "number" ? p.totalInventory > 0 : p.availableForSale));setError(false);}}).catch(()=>{if(active)setError(true);}).finally(()=>{if(active)setLoading(false);});
     void load();const timer=window.setInterval(()=>void load(),60000);
     return()=>{active=false;window.clearInterval(timer);};
   }, []);
 
   const filtered = useMemo(() => products.filter((p) =>
     (p.title + " " + p.description).toLowerCase().includes(query.toLowerCase()) && (!category || p.productType.toLowerCase().trim().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")===category)
-  ), [products, query]);
+  ), [products, query, category]);
 
   return (
     <div>
