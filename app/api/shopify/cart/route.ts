@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { shopifyRequest } from "@/lib/shopify";
 const F = `id checkoutUrl totalQuantity cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } } lines(first: 50) { nodes { id quantity merchandise { ... on ProductVariant { id title availableForSale price { amount currencyCode } product { title handle featuredImage { url altText } } } } } }`;
 const Q = `query GetCart($id: ID!) { cart(id: $id) { ${F} } }`;
-const C = `mutation CreateCart($lines: [CartLineInput!]!) { cartCreate(input: { lines: $lines }) { cart { ${F} } userErrors { message } } }`;
+const C = `mutation CreateCart($lines: [CartLineInput!]!, $countryCode: CountryCode!) { cartCreate(input: { lines: $lines, buyerIdentity: { countryCode: $countryCode } }) { cart { ${F} } userErrors { message } } }`;
 const A = `mutation AddLines($cartId: ID!, $lines: [CartLineInput!]!) { cartLinesAdd(cartId: $cartId, lines: $lines) { cart { ${F} } userErrors { message } } }`;
 const U = `mutation UpdateLines($cartId: ID!, $lines: [CartLineUpdateInput!]!) { cartLinesUpdate(cartId: $cartId, lines: $lines) { cart { ${F} } userErrors { message } } }`;
 const R = `mutation RemoveLines($cartId: ID!, $lineIds: [ID!]!) { cartLinesRemove(cartId: $cartId, lineIds: $lineIds) { cart { ${F} } userErrors { message } } }`;
@@ -28,7 +28,9 @@ export async function POST(request: Request) {
     const r = d.cartLinesAdd; if (r.userErrors?.length) return bad(r.userErrors.map((e: any) => e.message).join("; "));
     return NextResponse.json({ cart: r.cart });
    }
-   const d = await shopifyRequest<any>(C, { lines: [{ merchandiseId: b.variantId, quantity }] });
+   const requestedCountry = request.headers.get("x-vercel-ip-country")?.toUpperCase() ?? "GB";
+   const countryCode = /^[A-Z]{2}$/.test(requestedCountry) ? requestedCountry : "GB";
+   const d = await shopifyRequest<any>(C, { lines: [{ merchandiseId: b.variantId, quantity }], countryCode });
    const r = d.cartCreate; if (r.userErrors?.length || !r.cart) return bad(r.userErrors?.map((e: any) => e.message).join("; ") || "Unable to create basket.");
    return NextResponse.json({ cart: r.cart });
   }
