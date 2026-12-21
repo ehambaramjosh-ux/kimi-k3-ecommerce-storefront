@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Leaf, Package, RefreshCcw, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Package, ShieldCheck, Tag, ShoppingBag } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { posts } from "@/data/content";
@@ -12,7 +12,6 @@ import { CellIn, EASE, ImageReveal, MaskReveal, Reveal, Stagger, StaggerItem } f
 import FadeImage from "@/components/FadeImage";
 import { ArrowDoodle, Asterism, CropMarks, Squiggle, Stamp } from "@/components/Ornaments";
 import { useImageLoaded } from "@/hooks/use-image-loaded";
-import { toast } from "sonner";
 
 const MotionImage = motion.create(Image);
 
@@ -21,14 +20,13 @@ function categorySlug(value:string){return value.toLowerCase().trim().replace(/&
 function money(amount:string,currency:string){return new Intl.NumberFormat("en-GB",{style:"currency",currency}).format(Number(amount));}
 
 const values = [
-  { icon: Package, title: "Free shipping over $150", body: "Tracked, insured and plastic-free, everywhere we deliver." },
-  { icon: RefreshCcw, title: "30-day returns", body: "Live with it first. Send it back free if it isn't right." },
-  { icon: Leaf, title: "Small-batch making", body: "38 independent studios. Nothing mass-produced, ever." },
-  { icon: ShieldCheck, title: "Built to be repaired", body: "Spare parts and care guides for everything we sell." },
+  { icon: Package, title: "Shopify-connected catalogue", body: "Product listings are loaded from the Canopy & Hearth Shopify store." },
+  { icon: Tag, title: "Store pricing", body: "Product prices and available options are supplied by Shopify." },
+  { icon: ShoppingBag, title: "Shop with confidence", body: "Your basket and checkout are handled through Shopify." },
+  { icon: ShieldCheck, title: "Availability updates", body: "Product availability is refreshed automatically while you browse." },
 ];
 
 export default function Home() {
-  const [email, setEmail] = useState("");
   const [liveProducts,setLiveProducts]=useState<LiveProduct[]>([]);
   const [catalogueLoading,setCatalogueLoading]=useState(true);
   useEffect(()=>{let active=true;const load=()=>fetch("/api/shopify/products").then(r=>{if(!r.ok)throw new Error("Catalogue unavailable");return r.json();}).then(d=>{if(active)setLiveProducts((d.products??[]).filter((p:LiveProduct)=>typeof p.totalInventory === "number" ? p.totalInventory > 0 : p.availableForSale));}).catch(()=>{if(active)setLiveProducts([]);}).finally(()=>{if(active)setCatalogueLoading(false);});void load();const timer=window.setInterval(()=>void load(),60000);return()=>{active=false;window.clearInterval(timer);};},[]);
@@ -49,7 +47,7 @@ export default function Home() {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.1 }}
             >
-              Est. 2019 · Copenhagen
+              A considered collection for everyday living
             </motion.p>
             <h1 className="mt-5 font-display text-5xl font-light leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.6rem]">
               <MaskReveal delay={0.15}>Objects for a</MaskReveal>
@@ -68,8 +66,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
             >
-              Ceramics, textiles, lighting and furniture from 38 independent studios — chosen
-              slowly, made honestly, and guaranteed to be worth keeping.
+              Explore homeware selected for everyday spaces, with product details and availability connected to our Shopify store.
             </motion.p>
             <motion.div
               className="mt-9 flex flex-wrap gap-3"
@@ -124,7 +121,7 @@ export default function Home() {
             >
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
               <p className="font-mono2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                The Autumn Edit — now live
+                Explore the current collection
               </p>
             </motion.div>
             <div aria-hidden className="absolute -left-3 bottom-16 hidden items-end gap-1.5 text-muted-foreground lg:flex">
@@ -189,7 +186,7 @@ export default function Home() {
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
             <Stamp
-              text="Made slowly · Est. 2019 · Copenhagen · "
+              text="Canopy & Hearth · Everyday homeware · "
               spin
               className="absolute bottom-6 right-6 z-10 h-20 w-20 -rotate-6 rounded-full bg-background/85 p-1 text-foreground/75 backdrop-blur-sm"
             />
@@ -198,14 +195,12 @@ export default function Home() {
             <Reveal>
               <p className="label-mono">Our philosophy</p>
               <h2 className="mt-4 font-display text-3xl font-light leading-[1.1] tracking-tight sm:text-4xl">
-                Buy once. Buy well.<br />Keep for decades.
+                Thoughtful pieces for everyday spaces.
               </h2>
             </Reveal>
             <Reveal delay={0.12}>
               <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-                Every object in this store is chosen against a single question: will it still be
-                loved — and repairable — in twenty years? If the answer is anything short of yes,
-                it doesn't make the shelf.
+                Browse the current collection, compare product details and choose pieces that suit your home.
               </p>
             </Reveal>
             <Stagger className="mt-8 space-y-3 font-mono2 text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
@@ -283,40 +278,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Newsletter ───────────────────────────────────── */}
+      {/* Newsletter sign-up will be added when connected to a mailing list. */}
       <section>
         <div className="container-x flex flex-col items-center py-20 text-center">
           <Reveal className="flex flex-col items-center">
             <Asterism className="mb-6" />
-            <p className="label-mono">The Considered Post</p>
-            <h2 className="mt-4 max-w-xl font-display text-3xl font-light leading-tight tracking-tight sm:text-4xl">
-              One letter a month. New makers, care guides, nothing else.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.15} className="flex w-full max-w-md flex-col items-center">
-            <form
-              className="mt-8 flex w-full"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!email.includes("@")) return toast.error("Please enter a valid email address");
-                toast.success("Welcome to the list", { description: "First letter arrives on the 1st." });
-                setEmail("");
-              }}
-            >
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your@email.com"
-                className="input-plain flex-1 border-r-0"
-              />
-              <button type="submit" className="btn-solid-invert shrink-0">
-                Subscribe
-              </button>
-            </form>
-            <p className="mt-4 font-mono2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              No noise. Unsubscribe anytime.
-            </p>
+            <p className="label-mono">Stay in touch</p>
+            <h2 className="mt-4 max-w-xl font-display text-3xl font-light leading-tight tracking-tight sm:text-4xl">Updates from Canopy &amp; Hearth.</h2>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">Newsletter sign-up is not available yet. We’ll add it when it is connected to a working mailing list.</p>
           </Reveal>
         </div>
       </section>
