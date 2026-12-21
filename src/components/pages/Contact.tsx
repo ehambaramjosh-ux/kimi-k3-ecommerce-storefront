@@ -46,7 +46,7 @@ export default function Contact() {
             </span>
           </h1>
           <p className="mt-4 max-w-xl text-[15px] text-muted-foreground">
-            Order questions, product advice, wholesale, press — one inbox, real humans, one business day.
+            For order questions, product advice or another enquiry, send us a message by email.
           </p>
         </div>
       </div>
@@ -112,7 +112,7 @@ export default function Contact() {
               </div>
             </div>
             <p className="font-mono2 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-              We never share your details. Ever.
+              Your message is prepared in your email application and is only sent when you choose to send it.
             </p>
           </form>
         )}
