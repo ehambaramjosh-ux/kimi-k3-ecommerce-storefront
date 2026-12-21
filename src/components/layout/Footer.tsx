@@ -23,8 +23,6 @@ const cols = [
     links: [
       { to: "/content", label: "Journal" },
       { to: "/content/the-slow-home", label: "The Slow Home" },
-      { to: "/account", label: "Account" },
-      { to: "/wishlist", label: "Wishlist" },
     ],
   },
 ];
