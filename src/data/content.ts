@@ -194,8 +194,6 @@ export interface Faq {
   group: string;
 }
 
-export const faqGroups = ["Shipping & Delivery", "Orders & Payment", "Returns & Exchanges", "Product Care"];
-
 export const faqGroups = ["Products & Availability", "Orders & Checkout", "Delivery & Returns"];
 
 export const faqs: Faq[] = [
