@@ -19,11 +19,12 @@ export async function POST(request: Request) {
     const requestedCountry = request.headers.get("x-vercel-ip-country")?.toUpperCase() ?? "GB";
     const countryCode = /^[A-Z]{2}$/.test(requestedCountry) ? requestedCountry : "GB";
     const data = await shopifyRequest<{
-      cartCreate: { cart: { checkoutUrl: string } | null; userErrors: Array<{ message: string }> };
+      cartCreate: { cart: { checkoutUrl: string; totalQuantity: number } | null; userErrors: Array<{ message: string }> };
     }>(MUTATION, { lines: [{ merchandiseId: variantId, quantity }], countryCode });
     if (data.cartCreate.userErrors.length || !data.cartCreate.cart?.checkoutUrl) {
       return NextResponse.json({ error: data.cartCreate.userErrors.map(e => e.message).join("; ") || "Unable to create checkout." }, { status: 400 });
     }
+    if (data.cartCreate.cart.totalQuantity < quantity) return NextResponse.json({ error: "This option is not currently available for your delivery country. Please choose another option or contact us." }, { status: 409 });
     return NextResponse.json({ checkoutUrl: data.cartCreate.cart.checkoutUrl });
   } catch {
     return NextResponse.json({ error: "Unable to connect to Shopify checkout. Please try again." }, { status: 502 });
