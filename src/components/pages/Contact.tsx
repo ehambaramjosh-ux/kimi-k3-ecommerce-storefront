@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowLeft, Check, Mail } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -25,6 +25,9 @@ export default function Contact() {
       toast.error("Please complete all required fields", { description: "Message needs at least 10 characters." });
       return;
     }
+    const subject = encodeURIComponent("Canopy & Hearth - " + form.topic);
+    const body = encodeURIComponent("Name: " + form.name + "\nEmail: " + form.email + "\nOrder number: " + (form.order || "Not provided") + "\n\n" + form.message);
+    window.location.href = "mailto:ehambaram.josh@gmail.com?subject=" + subject + "&body=" + body;
     setSent(true);
     window.scrollTo({ top: 0 });
   };
@@ -56,9 +59,9 @@ export default function Contact() {
             </span>
             <h2 className="mt-6 font-display text-3xl font-light">Message received.</h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Thank you, {form.name.split(" ")[0]}. Your note is in the studio inbox — expect a reply at{" "}
+              Thank you, {form.name.split(" ")[0]}. Your email application should open with your message addressed to us. Send it to complete your enquiry. We can reply at{" "}
               <span className="text-foreground">{form.email}</span> within one business day.
-              Reference: <span className="font-mono2 text-foreground">MSG-{Math.floor(1000 + Math.random() * 9000)}</span>
+              
             </p>
             <Link href="/products" className="btn-outline-invert mt-8">Continue browsing</Link>
           </div>
@@ -114,26 +117,11 @@ export default function Contact() {
           </form>
         )}
 
-        <aside className="space-y-px border border-border bg-border lg:self-start">
-          {[
-            { icon: Mail, l: "Email", v: "hello@aurelle.example", s: "Replies within 1 business day" },
-            { icon: Phone, l: "Phone", v: "+45 33 12 40 90", s: "Mon–Fri, 9:00–17:00 CET" },
-            { icon: MapPin, l: "Studio & showroom", v: "Gothersgade 21, 1123 Copenhagen", s: "Thu–Sat, 10:00–18:00 — coffee included" },
-          ].map((c) => (
-            <div key={c.l} className="bg-background p-6">
-              <c.icon className="h-4 w-4 text-primary" strokeWidth={1.5} />
-              <p className="label-mono mt-3">{c.l}</p>
-              <p className="mt-2 text-sm font-medium">{c.v}</p>
-              <p className="mt-1 text-[12px] text-muted-foreground">{c.s}</p>
-            </div>
-          ))}
-          <div className="bg-foreground p-6 text-background">
-            <p className="font-mono2 text-[10px] uppercase tracking-[0.18em]">Faster than email</p>
-            <p className="mt-2 text-sm leading-relaxed opacity-80">
-              80% of order questions are answered instantly in the <Link href="/support/faq" className="underline">FAQ</Link> —
-              shipping, returns and care are all covered there.
-            </p>
-          </div>
+        <aside className="border border-border bg-background p-6 lg:self-start">
+          <Mail className="h-4 w-4 text-primary" />
+          <p className="label-mono mt-3">Email</p>
+          <a href="mailto:ehambaram.josh@gmail.com" className="mt-2 block text-sm font-medium underline underline-offset-4">ehambaram.josh@gmail.com</a>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">For order enquiries, include your Shopify order number and the email address used at checkout.</p>
         </aside>
       </div>
     </div>
